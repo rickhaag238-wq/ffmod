@@ -120,6 +120,11 @@ body::before{left:4vw;bottom:-40px}body::after{right:5vw;top:-40px;content:"🐯
 .color-flow:before{animation:passarRoxo 24s ease-in-out infinite alternate!important}
 .color-flow:after{animation:passarBranco 28s ease-in-out infinite alternate!important}
 .card,.card .ico,#grid .card:first-child::after,.brand-dot{animation:none!important}
+
+/* Correção Android: evita que o gradiente do título seja desenhado como uma faixa */
+#view-jogos h1,#view-jogos h1 em{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#fff!important;animation:none!important}
+#view-jogos h1 em{color:#ffd21f!important}
+.community-copy,.community-cta{display:none!important}
 </style>
 </head>
 <body>
