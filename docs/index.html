@@ -113,6 +113,10 @@ body::before,body::after{position:fixed;z-index:0;pointer-events:none;font-size:
 body::before{left:4vw;bottom:-40px}body::after{right:5vw;top:-40px;content:"🐯";animation-delay:-7s}
 @keyframes emojiViajante{0%{transform:translate3d(0,0,0) rotate(-12deg);opacity:0}15%,80%{opacity:.34}50%{transform:translate3d(7vw,-48vh,0) rotate(14deg)}100%{transform:translate3d(-3vw,-105vh,0) rotate(28deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.card,.card .ico,.game-vibes span,body::before,body::after{animation:none!important}}
+
+/* Modo leve: fundo estático para navegação fluida em celulares */
+#bg,.color-flow,body::before,body::after{display:none!important}
+.card,.card .ico,.game-vibes span,#grid .card:first-child::after,.brand-dot{animation:none!important}
 </style>
 </head>
 <body>
@@ -332,7 +336,7 @@ $(".tabs").onkeydown=e=>{
 addEventListener("hashchange",abrir);
 addEventListener("scroll",progresso,{passive:true});
 
-const cv=$("#bg"),cx=cv.getContext("2d"),parado=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const cv=$("#bg"),cx=cv.getContext("2d"),parado=true;
 let fase=0;
 function tamanho(){cv.width=innerWidth;cv.height=innerHeight;}
 function animar(){
