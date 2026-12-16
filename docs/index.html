@@ -115,8 +115,11 @@ body::before{left:4vw;bottom:-40px}body::after{right:5vw;top:-40px;content:"🐯
 @media(prefers-reduced-motion:reduce){.card,.card .ico,.game-vibes span,body::before,body::after{animation:none!important}}
 
 /* Modo leve: fundo estático para navegação fluida em celulares */
-#bg,.color-flow,body::before,body::after{display:none!important}
-.card,.card .ico,.game-vibes span,#grid .card:first-child::after,.brand-dot{animation:none!important}
+#bg,body::before,body::after{display:none!important}
+.color-flow{display:block!important;opacity:.72}
+.color-flow:before{animation:passarRoxo 24s ease-in-out infinite alternate!important}
+.color-flow:after{animation:passarBranco 28s ease-in-out infinite alternate!important}
+.card,.card .ico,#grid .card:first-child::after,.brand-dot{animation:none!important}
 </style>
 </head>
 <body>
@@ -138,7 +141,6 @@ body::before{left:4vw;bottom:-40px}body::after{right:5vw;top:-40px;content:"🐯
     <span class="eyebrow reveal">Coleção 01</span>
     <h1 class="reveal">Jogos &amp; <em>Links</em></h1>
     <p class="lede reveal">As melhores indicações para você faturar. Toque em um cartão para abrir.</p>
-    <div class="game-vibes reveal" aria-label="Destaques dos jogos"><span>🐯 Tigrinho</span><span>🎰 Slots</span><span>🤑 Sorte</span><span>💰 Prêmios</span><span>💸 Giros</span></div>
     <div class="grid" id="grid">
       <a class="card" href="https://trunfopg.net/?id=116430047" target="_self" rel="noopener noreferrer sponsored"><strong class="card-title"><span class="ico">🎰</span><span class="link-word">trunfopg</span></strong><small class="card-group">grupo anjo</small><small>Abrir ↗</small></a>
       <a class="card" href="https://okok600a.com/?dl=a4oqoi" target="_self" rel="noopener noreferrer sponsored"><strong class="card-title"><span class="ico">🎰</span><span class="link-word">okok600a</span></strong><small class="card-group">grupo okok</small><small>Abrir ↗</small></a>
