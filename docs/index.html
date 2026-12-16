@@ -131,6 +131,10 @@ body::before{left:4vw;bottom:-40px}body::after{right:5vw;top:-40px;content:"🐯
 #grid .card:first-child::after{animation:tigrinhoSelo 2.8s ease-in-out infinite!important}
 @keyframes tigrinhoPulinho{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-4px) rotate(-5deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg) scale(1.02)}}
 @keyframes tigrinhoSelo{0%,100%{transform:scale(1) rotate(0)}45%{transform:scale(1.07) rotate(-2deg)}70%{transform:scale(1) rotate(1deg)}}
+
+/* WhatsApp: ícone fixo, centralizado e sem artefatos de renderização */
+.community-icon{overflow:hidden;isolation:isolate}
+.community-icon svg{display:block;width:25px;height:25px;max-width:25px;max-height:25px;flex:0 0 25px}
 </style>
 </head>
 <body>
