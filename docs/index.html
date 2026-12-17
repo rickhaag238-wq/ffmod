@@ -174,6 +174,13 @@ footer{border-top-color:rgba(255,210,31,.3)}
 .reveal{opacity:1;transform:none;transition:none}
 @media(max-width:700px){.shell{padding:0 14px}header{margin:0 -14px;padding:12px 14px}.grid{grid-template-columns:1fr;gap:12px}.card{min-height:112px;padding:16px}.card>small:last-child{padding:8px 10px}.platform-mini{flex-basis:145px}.featured-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.view.active{animation:none!important}}
+
+/* Animais dos jogos: movimento curto, suave e leve, como um micro-GIF em CSS */
+.animal-sprite{position:absolute;right:12px;bottom:10px;z-index:2;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#090909;border:1px solid rgba(255,210,31,.48);font-size:1.45rem;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:animalSalto 2.8s cubic-bezier(.22,.8,.3,1) infinite;pointer-events:none}
+.row .animal-sprite{right:82px;bottom:12px;width:30px;height:30px;font-size:1.05rem;animation-duration:3.4s}
+@keyframes animalSalto{0%,100%{transform:translateY(0) rotate(0) scale(1)}18%{transform:translateY(-5px) rotate(-5deg) scale(1.06)}34%{transform:translateY(0) rotate(3deg) scale(1)}52%{transform:translateY(-2px) rotate(0) scale(1.02)}}
+.feature-card:hover .animal-sprite,.row:hover .animal-sprite{animation-duration:1.5s}
+@media(prefers-reduced-motion:reduce){.animal-sprite{animation:none!important}}
 </style>
 </head>
 <body>
@@ -299,11 +306,23 @@ const cor=n=>n>=96.5?["#4ade80","🟢"]:n>=96?["#facc15","🟡"]:["#f87171","�
 function miniatura(nome,grupo){
   const foto=IMAGENS_JOGOS[nome];
   if(foto){const img=el("img","thumb");img.src=foto;img.alt="Foto de "+nome;img.loading="lazy";return img}
-  const pal=grupo==="PG"?["#7c3aed","#facc15"]:["#075985","#fb7185"], sigla=grupo==="PG"?"PG":"PP";
+  const pal=grupo==="PG"?["#3a2d00","#ffd21f"]:["#171717","#ffffff"], sigla=grupo==="PG"?"PG":"PP";
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="104" height="104" rx="16" fill="url(#g)"/><circle cx="82" cy="22" r="28" fill="white" opacity=".16"/><circle cx="22" cy="88" r="38" fill="black" opacity=".16"/><text x="12" y="35" fill="white" font-family="Arial,sans-serif" font-size="13" font-weight="700">${sigla}</text><text x="52" y="66" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="12" font-weight="700">${nome.slice(0,16).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text></svg>`;
   const img=el("img","thumb"); img.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg); img.alt="Miniatura de "+nome; return img;
 }
 function metricas(n){return [Math.max(0,n-.18),n,Math.min(99.99,n+.12)]}
+function animalDoJogo(nome){
+  const n=nome.toLowerCase();
+  if(n.includes("tiger")||n.includes("tig er"))return "🐯";
+  if(n.includes("dragon"))return "🐲";
+  if(n.includes("snake"))return "🐍";
+  if(n.includes("rabbit")||n.includes("bunny"))return "🐰";
+  if(n.includes("fox")||n.includes("wolf"))return "🦊";
+  if(n.includes("lion"))return "🦁";
+  if(n.includes("fish")||n.includes("bass"))return "🐟";
+  if(n.includes("monkey")||n.includes("ape"))return "🐵";
+  return "🎰";
+}
 const DESTAQUES=["Fortune Tiger","Fortune Dragon","Fortune Snake","Geisha's Revenge","Werewolf's Hunt","Anubis Wrath","Mystic Potion","Futebol Fever","Ganesha Fortune","Lucky Piggy","Mahjong Ways 2","Candy Bonanza","Heist Stakes","Caishen Wins","Legend of Perseus","Speed Winner"];
 function desenharDestaques(){
   const alvo=$("#featured");
@@ -314,7 +333,8 @@ function desenharDestaques(){
     metricas(j[1]).forEach((valor,k)=>{const l=el("div");l.append(document.createTextNode(["Aposta Mínima","Aposta Padrão","Aposta Máxima"][k]+": "),el("b","",pct(valor)),document.createTextNode(" · "+faixas[k]));bets.append(l)});
     const distribuicao=el("div");distribuicao.append(document.createTextNode("Distribuição: "),el("b","",pct(j[1])));bets.append(distribuicao);
     info.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Games":"PP Games"),el("span","hot",j[1]>=97?"+90%":"Destaque"),bets);
-    card.append(miniatura(j[0],j[2]),info,rt); return card;
+    const animal=el("span","animal-sprite",animalDoJogo(j[0])); animal.setAttribute("aria-hidden","true");
+    card.append(miniatura(j[0],j[2]),info,rt,animal); return card;
   }));
 }
 function desenhar(){
@@ -328,7 +348,8 @@ function desenhar(){
     const faixas=j[2]==="PG"?["R$ 0,50 a R$ 4,50","R$ 5,00 a R$ 45,00","acima de R$ 50,00"]:["R$ 0,40 a R$ 3,60","R$ 4,00 a R$ 36,00","acima de R$ 40,00"], bets=el("div","bets");
     faixas.forEach((faixa,k)=>{const linha=el("div","");linha.append(document.createTextNode("Aposta "+["Mínima","Padrão","Máxima"][k]+": "),el("strong","",faixa));bets.append(linha)});const dist=el("div","");dist.append(document.createTextNode("Distribuição: "),el("strong","",pct(j[1])));bets.append(dist);
     meio.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Soft":"Pragmatic Play"),selo,bloco,bets);
-    r.append(el("span","pos",i+1),miniatura(j[0],j[2]),meio,v);
+    const animal=el("span","animal-sprite row-animal",animalDoJogo(j[0])); animal.setAttribute("aria-hidden","true");
+    r.append(el("span","pos",i+1),miniatura(j[0],j[2]),meio,v,animal);
     return r;
   }));
   $("#sTotal").textContent=lista.length;
