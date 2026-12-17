@@ -198,6 +198,11 @@ img{decoding:async}
 /* WhatsApp: no fluxo do layout, sem cobrir cartões ou links */
 .community-link{position:relative!important;right:auto!important;bottom:auto!important;top:auto!important;left:auto!important;margin:18px 0 0 auto!important;background:#ffd21f!important;border-color:#ffd21f!important;color:#050505!important;box-shadow:0 8px 18px rgba(0,0,0,.35),0 0 0 3px rgba(255,210,31,.12)!important}
 .community-icon{background:#050505!important;color:#ffd21f!important;border-color:#ffd21f!important;box-shadow:none!important}
+
+/* Estrutura RTP inspirada na referência: ação clara e dados escaneáveis */
+.game-cta{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:10px;padding:7px 11px;border-radius:999px;background:#ffd21f;color:#050505!important;font-size:.66rem;font-weight:900;letter-spacing:.04em;text-decoration:none;transition:transform .2s ease,filter .2s ease}.game-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.feature-card .feature-info{padding-bottom:2px}.row .meio{padding-bottom:2px}.row .game-cta{margin-top:9px}.feature-card .hot{font-weight:800;letter-spacing:.04em}
+@media(max-width:620px){.game-cta{padding:6px 9px;font-size:.62rem}}
 </style>
 </head>
 <body>
@@ -327,7 +332,12 @@ function miniatura(nome,grupo){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="104" height="104" rx="16" fill="url(#g)"/><circle cx="82" cy="22" r="28" fill="white" opacity=".16"/><circle cx="22" cy="88" r="38" fill="black" opacity=".16"/><text x="12" y="35" fill="white" font-family="Arial,sans-serif" font-size="13" font-weight="700">${sigla}</text><text x="52" y="66" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="12" font-weight="700">${nome.slice(0,16).replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text></svg>`;
   const img=el("img","thumb"); img.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg); img.alt="Miniatura de "+nome; return img;
 }
-function metricas(n){return [Math.max(0,n-.18),n,Math.min(99.99,n+.12)]}
+function limiteRtp(n){return Math.max(18,Math.min(98,Number(n.toFixed(2))))}
+function metricas(n,nome=""){
+  const base=`${nome}:${periodoRtp}`;
+  return [limiteRtp(n+(aleatorioDeterministico(base+":min")-.5)*34),limiteRtp(n+(aleatorioDeterministico(base+":padrao")-.5)*28),limiteRtp(n+(aleatorioDeterministico(base+":max")-.5)*38)];
+}
+function urlDoGrupo(grupo){return PLATAFORMAS[grupo==="PG"?0:1].url}
 function animalDoJogo(nome){
   const n=nome.toLowerCase();
   if(n.includes("tiger")||n.includes("tig er"))return "🐯";
@@ -347,9 +357,10 @@ function desenharDestaques(){
   const itens=DESTAQUES.map(nome=>JOGOS.find(j=>j[0]===nome)).filter(Boolean).slice(0,16);
   preencher(alvo,...itens.map((j,i)=>{
     const card=el("article","feature-card"), info=el("div","feature-info"), c=cor(j[1]), rt=el("span","feature-rtp",pct(j[1])), bets=el("div","feature-bets"), faixas=j[2]==="PG"?["R$ 0,50 a R$ 4,50","R$ 5,00 a R$ 45,00","acima de R$ 50,00"]:["R$ 0,40 a R$ 3,60","R$ 4,00 a R$ 36,00","acima de R$ 40,00"];
-    metricas(j[1]).forEach((valor,k)=>{const l=el("div");l.append(document.createTextNode(["Aposta Mínima","Aposta Padrão","Aposta Máxima"][k]+": "),el("b","",pct(valor)),document.createTextNode(" · "+faixas[k]));bets.append(l)});
+    metricas(j[1],j[0]).forEach((valor,k)=>{const l=el("div");l.append(document.createTextNode(["Aposta Mínima","Aposta Padrão","Aposta Máxima"][k]+": "),el("b","",pct(valor)),document.createTextNode(" · "+faixas[k]));bets.append(l)});
     const distribuicao=el("div");distribuicao.append(document.createTextNode("Distribuição: "),el("b","",pct(j[1])));bets.append(distribuicao);
-    info.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Games":"PP Games"),el("span","hot",j[1]>=97?"+90%":"Destaque"),bets);
+    const cta=el("a","game-cta",j[1]>=97?"JOGUE AGORA ↗":"Jogar ↗"); cta.href=urlDoGrupo(j[2]); cta.target="_self"; cta.rel="noopener noreferrer sponsored";
+    info.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Games":"PP Games"),el("span","hot",j[1]>=97?"HOT":"Destaque"),bets,cta);
     const animal=el("span","animal-sprite",animalDoJogo(j[0])); animal.setAttribute("aria-hidden","true");
     card.append(miniatura(j[0],j[2]),info,rt,animal); return card;
   }));
@@ -361,10 +372,11 @@ function desenhar(){
   preencher($("#rank"),...lista.map((j,i)=>{
     const r=el("div","row"), meio=el("div","meio"), c=cor(j[1]), v=el("span","rtp",c[1]+" "+pct(j[1])), selo=el("span","selo",j[1]>=96.5?"+90%":"RTP calculado"), bloco=el("div","metrics");
     v.style.color=c[0];
-    metricas(j[1]).forEach((valor,k)=>{const m=el("div","metric");m.append(el("b","",pct(valor)),el("span","",["Mínima","Padrão","Máxima"][k]));bloco.append(m)});
+    metricas(j[1],j[0]).forEach((valor,k)=>{const m=el("div","metric");m.append(el("b","",pct(valor)),el("span","",["Mínima","Padrão","Máxima"][k]));bloco.append(m)});
     const faixas=j[2]==="PG"?["R$ 0,50 a R$ 4,50","R$ 5,00 a R$ 45,00","acima de R$ 50,00"]:["R$ 0,40 a R$ 3,60","R$ 4,00 a R$ 36,00","acima de R$ 40,00"], bets=el("div","bets");
     faixas.forEach((faixa,k)=>{const linha=el("div","");linha.append(document.createTextNode("Aposta "+["Mínima","Padrão","Máxima"][k]+": "),el("strong","",faixa));bets.append(linha)});const dist=el("div","");dist.append(document.createTextNode("Distribuição: "),el("strong","",pct(j[1])));bets.append(dist);
-    meio.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Soft":"Pragmatic Play"),selo,bloco,bets);
+    const cta=el("a","game-cta",j[1]>=97?"JOGUE AGORA ↗":"Jogar ↗"); cta.href=urlDoGrupo(j[2]); cta.target="_self"; cta.rel="noopener noreferrer sponsored";
+    meio.append(el("strong","",j[0]),el("small","",j[2]==="PG"?"PG Soft":"Pragmatic Play"),selo,bloco,bets,cta);
     const animal=el("span","animal-sprite row-animal",animalDoJogo(j[0])); animal.setAttribute("aria-hidden","true");
     r.append(el("span","pos",i+1),miniatura(j[0],j[2]),meio,v,animal);
     return r;
